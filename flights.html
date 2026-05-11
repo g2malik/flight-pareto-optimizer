@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flight Analysis — SFO Europe Trip Sep 2026</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1a1a2e; line-height: 1.5; }
+
+.header { background: #fff; border-bottom: 1px solid #e0e4ea; padding: 16px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.header h1 { font-size: 20px; font-weight: 700; color: #1a1a2e; }
+.stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.stat { background: #f0f4ff; border-radius: 8px; padding: 6px 14px; font-size: 13px; }
+.stat b { color: #2563eb; }
+
+.filters { background: #fff; border-bottom: 1px solid #e0e4ea; padding: 12px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.filter-group { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.filter-group label { font-weight: 600; color: #555; }
+.filter-group select, .filter-group input[type=range] { font-size: 13px; }
+.price-val { font-weight: 700; color: #2563eb; min-width: 50px; }
+.btn-group { display: flex; gap: 2px; }
+.btn-group button { padding: 4px 12px; border: 1px solid #d0d5dd; background: #fff; cursor: pointer; font-size: 12px; }
+.btn-group button:first-child { border-radius: 6px 0 0 6px; }
+.btn-group button:last-child { border-radius: 0 6px 6px 0; }
+.btn-group button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+.tabs { background: #fff; border-bottom: 2px solid #e0e4ea; padding: 0 24px; display: flex; gap: 0; }
+.tab { padding: 12px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: #666; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .15s; }
+.tab:hover { color: #2563eb; }
+.tab.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+
+.content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Overview */
+.overview-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.card h3 { font-size: 15px; color: #555; margin-bottom: 12px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compare-table th { text-align: left; padding: 8px 12px; background: #f8f9fb; color: #555; font-weight: 600; border-bottom: 1px solid #e8e8e8; }
+.compare-table td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+.compare-table tr:hover { background: #f8f9ff; }
+.savings { color: #16a34a; font-weight: 700; }
+.winner { background: #f0fdf4; }
+.recommendation { background: linear-gradient(135deg, #eff6ff, #f0fdf4); border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-top: 16px; }
+.recommendation h3 { color: #1e40af; margin-bottom: 8px; }
+
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.hero-card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #2563eb; }
+.hero-card.green { border-left-color: #16a34a; }
+.hero-card.amber { border-left-color: #f59e0b; }
+.hero-card .hero-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #888; margin-bottom: 4px; }
+.hero-card .hero-value { font-size: 22px; font-weight: 800; color: #1a1a2e; }
+.hero-card .hero-sub { font-size: 12px; color: #555; margin-top: 4px; line-height: 1.4; }
+.best-cell { font-weight: 700; color: #16a34a; }
+.dim { color: #999; font-size: 11px; }
+.col-cheapest { background: #f0fdf4; }
+.col-fastest { background: #eff6ff; }
+.col-divider { border-left: 3px solid #e0e4ea; }
+
+/* Pareto scatter */
+.chart-container { position: relative; background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+canvas#paretoChart { width: 100%; cursor: crosshair; }
+.tooltip { position: absolute; background: #1a1a2e; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 12px; pointer-events: none; display: none; z-index: 10; max-width: 320px; line-height: 1.6; }
+.legend { display: flex; gap: 20px; margin-top: 12px; font-size: 13px; align-items: center; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+.flight-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.flight-table th { text-align: left; padding: 10px 12px; background: #f8f9fb; color: #555; font-weight: 600; border-bottom: 1px solid #e0e0e0; cursor: pointer; position: sticky; top: 0; }
+.flight-table th:hover { background: #eef1f6; }
+.flight-table td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+.flight-table tr:hover { background: #f8f9ff; }
+.flight-table tr.pareto-row { background: #fefce8; }
+.type-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.type-mc { background: #dbeafe; color: #1e40af; }
+.type-ow { background: #d1fae5; color: #065f46; }
+.expand-btn { cursor: pointer; color: #2563eb; font-size: 12px; }
+.leg-detail { background: #f8f9fb; font-size: 12px; }
+.leg-detail td { padding: 4px 12px 4px 40px; color: #555; border: none; }
+
+/* Cost per hour */
+.sweet-spot { background: #fef3c7; border-left: 3px solid #f59e0b; }
+
+/* Compare */
+.compare-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.compare-slot { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.compare-slot h4 { font-size: 14px; margin-bottom: 8px; color: #2563eb; }
+.compare-slot .leg-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+
+.loading { text-align: center; padding: 60px; font-size: 18px; color: #888; }
+
+@media (max-width: 768px) {
+  .header { flex-direction: column; align-items: flex-start; }
+  .filters { flex-direction: column; align-items: flex-start; }
+  .content { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SFO Europe Trip — Sep 2026</h1>
+  <div class="stats" id="headerStats"></div>
+</div>
+
+<div class="filters">
+  <div class="filter-group">
+    <label>Run Date:</label>
+    <select id="runDateFilter"></select>
+  </div>
+  <div class="filter-group">
+    <label>Max Price:</label>
+    <input type="range" id="priceSlider" min="800" max="2000" value="1400" step="50">
+    <span class="price-val" id="priceVal">$1,400</span>
+  </div>
+  <div class="filter-group">
+    <label>Type:</label>
+    <div class="btn-group" id="typeFilter">
+      <button class="active" data-val="all">All</button>
+      <button data-val="multi_city">Multi-City</button>
+      <button data-val="one_way">One-Way</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Permutation:</label>
+    <select id="permFilter"><option value="all">All Routes</option></select>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="overview">Overview</div>
+  <div class="tab" data-tab="pareto">Best Trade-offs</div>
+  <div class="tab" data-tab="costhour">What Does Speed Cost?</div>
+  <div class="tab" data-tab="compare">Compare</div>
+  <div class="tab" data-tab="history">Pareto Over Time</div>
+</div>
+
+<div class="content">
+  <div id="loadingMsg" class="loading">Loading flight data...</div>
+
+  <div class="panel active" id="panel-overview">
+    <div class="overview-grid">
+      <div id="globalBests"></div>
+      <div class="card">
+        <h3>Per Route — Cheapest & Fastest</h3>
+        <table class="compare-table" id="overviewTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-pareto">
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1px solid #fde68a">
+      <h3 style="color:#92400e;margin-bottom:6px">What is this?</h3>
+      <p style="font-size:13px;color:#78350f">Every orange dot below is a flight where <b>no other flight is both cheaper AND faster</b>. These are your only rational choices — every other flight (gray/green dots) is beaten on both price and speed by at least one orange dot. Pick any orange dot and you're making the best possible trade-off between money and time.</p>
+    </div>
+    <div class="chart-container">
+      <canvas id="paretoChart" height="500"></canvas>
+      <div class="tooltip" id="chartTooltip"></div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#2563eb"></span> Multi-City</span>
+        <span><span class="legend-dot" style="background:#16a34a"></span> One-Way</span>
+        <span><span class="legend-dot" style="background:#f59e0b;border:2px solid #b45309"></span> Best Trade-offs</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>The Best Trade-offs</h3>
+      <table class="flight-table" id="paretoTable"></table>
+    </div>
+  </div>
+
+
+  <div class="panel" id="panel-costhour">
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #bfdbfe">
+      <h3 style="color:#1e40af;margin-bottom:6px">What is this?</h3>
+      <p style="font-size:13px;color:#1e3a5f">The cheapest flight is your baseline. Every other flight costs more but gets you there faster. This tab answers: <b>"For each extra dollar I spend, how many hours of travel do I save?"</b></p>
+      <p style="font-size:13px;color:#1e3a5f;margin-top:6px">A low $/hr means you're getting a great deal on speed. Think of it like an hourly rate — would you pay $50/hr to sit on fewer planes and spend less time in airports? The yellow rows are the sweet spots: big time savings at a reasonable rate.</p>
+    </div>
+    <div class="card" id="costHourSummary" style="margin-bottom:16px"></div>
+    <div class="card">
+      <div style="overflow-x:auto">
+        <table class="flight-table" id="costHourTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-compare">
+    <div class="card" style="margin-bottom:16px">
+      <h3>Click flights in any table to add them here (up to 4)</h3>
+    </div>
+    <div class="compare-slots" id="compareSlots"></div>
+  </div>
+
+  <div class="panel" id="panel-history">
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac">
+      <h3 style="color:#166534;margin-bottom:6px">Pareto Front Over Time</h3>
+      <p style="font-size:13px;color:#14532d">Each line shows the Pareto front from a different scrape date. Watch how the frontier shifts as prices change — lines moving down/left mean better deals are appearing.</p>
+    </div>
+    <div class="chart-container">
+      <canvas id="historyChart" height="500"></canvas>
+      <div class="tooltip" id="historyTooltip"></div>
+      <div class="legend" id="historyLegend"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Run Summary</h3>
+      <table class="flight-table" id="historyTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+let DATA = null;
+let INDEX = null;
+let HISTORY_SNAPSHOTS = {};
+let filtered = [];
+let compareList = [];
+let currentSort = { col: 'price', dir: 1 };
+const PERM_ROUTES = {
+  1: "SFO → ROM → IST → BER → SFO",
+  2: "SFO → ROM → BER → IST → SFO",
+  3: "SFO → IST → ROM → BER → SFO",
+  4: "SFO → IST → BER → ROM → SFO",
+  5: "SFO → BER → ROM → IST → SFO",
+  6: "SFO → BER → IST → ROM → SFO",
+};
+
+async function init() {
+  // Load index to discover all runs
+  try {
+    const idxResp = await fetch('data/index.json');
+    INDEX = await idxResp.json();
+  } catch (e) {
+    INDEX = null;
+  }
+
+  const dateSel = document.getElementById('runDateFilter');
+  if (INDEX && INDEX.runs.length > 0) {
+    INDEX.runs.slice().reverse().forEach(run => {
+      const opt = document.createElement('option');
+      opt.value = run.id;
+      opt.textContent = run.id;
+      dateSel.appendChild(opt);
+    });
+    dateSel.value = INDEX.runs[INDEX.runs.length - 1].id;
+    dateSel.addEventListener('change', () => loadRun(dateSel.value));
+    await loadRun(dateSel.value);
+  } else {
+    // Fallback: load root analysis.json directly
+    const opt = document.createElement('option');
+    opt.value = 'root';
+    opt.textContent = 'Current';
+    dateSel.appendChild(opt);
+    const resp = await fetch('analysis.json');
+    DATA = await resp.json();
+    document.getElementById('loadingMsg').style.display = 'none';
+    renderHeaderStats();
+    setupFilters();
+    setupTabs();
+    applyFilters();
+  }
+}
+
+async function loadRun(runId) {
+  document.getElementById('loadingMsg').style.display = 'block';
+  try {
+    const resp = await fetch(`data/${runId}/analysis.json`);
+    DATA = await resp.json();
+  } catch (e) {
+    const resp = await fetch('analysis.json');
+    DATA = await resp.json();
+  }
+  document.getElementById('loadingMsg').style.display = 'none';
+  compareList = [];
+  renderHeaderStats();
+  setupFilters();
+  setupTabs();
+  applyFilters();
+}
+
+function renderHeaderStats() {
+  const s = DATA.summary;
+  document.getElementById('headerStats').innerHTML = `
+    <div class="stat"><b>${s.total_flights.toLocaleString()}</b> flights</div>
+    <div class="stat"><b>${s.pareto_optimal}</b> Pareto-optimal</div>
+    <div class="stat"><b>${s.under_1400.toLocaleString()}</b> under $1,400</div>
+    <div class="stat">Price: <b>$${s.price_range[0]}</b> – <b>$${s.price_range[1]}</b></div>
+    <div class="stat">Time: <b>${s.time_range_hours[0]}h</b> – <b>${s.time_range_hours[1]}h</b></div>
+  `;
+}
+
+let filtersInitialized = false;
+function setupFilters() {
+  const sel = document.getElementById('permFilter');
+  // Reset permutation options
+  sel.innerHTML = '<option value="all">All Routes</option>';
+  DATA.permutation_summary.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `${p.id}: ${p.route}`;
+    sel.appendChild(opt);
+  });
+
+  if (!filtersInitialized) {
+    filtersInitialized = true;
+    document.getElementById('priceSlider').addEventListener('input', e => {
+      document.getElementById('priceVal').textContent = `$${Number(e.target.value).toLocaleString()}`;
+      applyFilters();
+    });
+
+    document.getElementById('typeFilter').addEventListener('click', e => {
+      if (e.target.tagName !== 'BUTTON') return;
+      document.querySelectorAll('#typeFilter button').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      applyFilters();
+    });
+
+    sel.addEventListener('change', () => applyFilters());
+  }
+}
+
+let tabsInitialized = false;
+function setupTabs() {
+  if (tabsInitialized) return;
+  tabsInitialized = true;
+  document.getElementById('tabBar').addEventListener('click', e => {
+    if (!e.target.classList.contains('tab')) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById('panel-' + e.target.dataset.tab).classList.add('active');
+    if (e.target.dataset.tab === 'pareto') setTimeout(renderPareto, 50);
+    if (e.target.dataset.tab === 'history') setTimeout(renderHistory, 50);
+  });
+}
+
+function applyFilters() {
+  const maxPrice = Number(document.getElementById('priceSlider').value);
+  const typeBtn = document.querySelector('#typeFilter button.active');
+  const typeVal = typeBtn ? typeBtn.dataset.val : 'all';
+  const permVal = document.getElementById('permFilter').value;
+
+  filtered = DATA.flights.filter(f => {
+    if (f.price > maxPrice) return false;
+    if (typeVal !== 'all' && f.type !== typeVal) return false;
+    if (permVal !== 'all' && f.permutation !== Number(permVal)) return false;
+    return true;
+  });
+
+  renderOverview();
+  renderPareto();
+  renderCostHour();
+}
+
+function fmtTime(min) {
+  if (!min) return '—';
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${h}h ${m}m`;
+}
+
+function typeBadge(t) {
+  return t === 'multi_city'
+    ? '<span class="type-badge type-mc">Multi-City</span>'
+    : '<span class="type-badge type-ow">One-Way</span>';
+}
+
+function legSummary(f) {
+  if (!f.legs || !f.legs.length) return '';
+  return f.legs.map(l => `${l.airline || '?'}`).join(' → ');
+}
+
+function renderOverview() {
+  const maxPrice = Number(document.getElementById('priceSlider').value);
+  const eligible = DATA.flights.filter(f => f.price <= maxPrice);
+
+  if (!eligible.length) {
+    document.getElementById('globalBests').innerHTML = '<p>No flights under $' + maxPrice + '</p>';
+    document.getElementById('overviewTable').innerHTML = '';
+    return;
+  }
+
+  const cheapest = eligible.reduce((a,b) => a.price < b.price ? a : b);
+  const fastest = eligible.reduce((a,b) => a.total_transit_min < b.total_transit_min ? a : b);
+
+  function heroCard(label, f, cls) {
+    return `<div class="hero-card ${cls}">
+      <div class="hero-label">${label}</div>
+      <div class="hero-value">$${f.price.toLocaleString()} · ${fmtTime(f.total_transit_min)}</div>
+      <div class="hero-sub">${f.route}</div>
+      <div class="hero-sub">${typeBadge(f.type)} ${legSummary(f)}</div>
+    </div>`;
+  }
+
+  document.getElementById('globalBests').innerHTML = `
+    <div class="hero-grid" style="grid-template-columns: 1fr 1fr">
+      ${heroCard('Cheapest', cheapest, 'green')}
+      ${heroCard('Fastest', fastest, '')}
+    </div>`;
+
+  // Per route: cheapest & fastest, sorted by cheapest price
+  const perRoute = {};
+  eligible.forEach(f => {
+    if (!perRoute[f.permutation]) perRoute[f.permutation] = [];
+    perRoute[f.permutation].push(f);
+  });
+
+  const rows = Object.entries(perRoute).map(([pid, flights]) => {
+    const c = flights.reduce((a,b) => a.price < b.price ? a : b);
+    const fa = flights.reduce((a,b) => a.total_transit_min < b.total_transit_min ? a : b);
+    return { pid: Number(pid), route: PERM_ROUTES[Number(pid)] || c.route, cheapest: c, fastest: fa };
+  }).sort((a,b) => a.cheapest.price - b.cheapest.price);
+
+  let html = `<tr>
+    <th></th>
+    <th colspan="3" style="text-align:center;background:#dcfce7;font-size:12px;letter-spacing:0.5px">CHEAPEST</th>
+    <th colspan="3" style="text-align:center;background:#dbeafe;font-size:12px;letter-spacing:0.5px">FASTEST</th>
+  </tr>
+  <tr>
+    <th>Route</th>
+    <th class="col-cheapest">Price</th><th class="col-cheapest">Time</th><th class="col-cheapest">Airlines</th>
+    <th class="col-fastest col-divider">Time</th><th class="col-fastest">Price</th><th class="col-fastest">Airlines</th>
+  </tr>`;
+
+  rows.forEach(r => {
+    html += `<tr>
+      <td><b>${r.route}</b></td>
+      <td class="col-cheapest best-cell">$${r.cheapest.price.toLocaleString()}</td>
+      <td class="col-cheapest">${fmtTime(r.cheapest.total_transit_min)}</td>
+      <td class="col-cheapest" style="font-size:11px">${typeBadge(r.cheapest.type)} ${legSummary(r.cheapest)}</td>
+      <td class="col-fastest col-divider" style="font-weight:700;color:#2563eb">${fmtTime(r.fastest.total_transit_min)}</td>
+      <td class="col-fastest">$${r.fastest.price.toLocaleString()}</td>
+      <td class="col-fastest" style="font-size:11px">${typeBadge(r.fastest.type)} ${legSummary(r.fastest)}</td>
+    </tr>`;
+  });
+
+  document.getElementById('overviewTable').innerHTML = html;
+}
+
+function renderPareto() {
+  const canvas = document.getElementById('paretoChart');
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 40;
+  canvas.height = 500;
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 20, right: 30, bottom: 50, left: 70 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  if (!filtered.length) { ctx.clearRect(0,0,W,H); return; }
+
+  const times = filtered.map(f => f.total_transit_min / 60);
+  const prices = filtered.map(f => f.price);
+  const minT = Math.floor(Math.min(...times)), maxT = Math.ceil(Math.max(...times));
+  const minP = Math.floor(Math.min(...prices)/100)*100, maxP = Math.ceil(Math.max(...prices)/100)*100;
+  const tRange = maxT - minT || 1, pRange = maxP - minP || 1;
+
+  const x = t => pad.left + ((t - minT) / tRange) * plotW;
+  const y = p => pad.top + plotH - ((p - minP) / pRange) * plotH;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e8ecf0';
+  ctx.lineWidth = 0.5;
+  const pStep = pRange > 1000 ? 500 : 200;
+  for (let p = minP; p <= maxP; p += pStep) {
+    ctx.beginPath(); ctx.moveTo(pad.left, y(p)); ctx.lineTo(W-pad.right, y(p)); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('$'+p, pad.left-8, y(p)+4);
+  }
+  for (let t = minT; t <= maxT; t += 5) {
+    ctx.beginPath(); ctx.moveTo(x(t), pad.top); ctx.lineTo(x(t), H-pad.bottom); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.textAlign = 'center';
+    ctx.fillText(t+'h', x(t), H-pad.bottom+16);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#555'; ctx.font = '12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Total Transit Time (hours)', W/2, H-8);
+  ctx.save(); ctx.translate(14, H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Total Price ($)', 0, 0); ctx.restore();
+
+  // Pareto front line
+  const paretoFlights = filtered.filter(f => f.pareto).sort((a,b) => a.price - b.price);
+  if (paretoFlights.length > 1) {
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([6,3]);
+    ctx.beginPath();
+    paretoFlights.forEach((f,i) => {
+      const px = x(f.total_transit_min/60), py = y(f.price);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Points (non-pareto)
+  const nonPareto = filtered.filter(f => !f.pareto);
+  nonPareto.forEach(f => {
+    const px = x(f.total_transit_min/60), py = y(f.price);
+    ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2);
+    ctx.fillStyle = f.type === 'multi_city' ? 'rgba(37,99,235,0.3)' : 'rgba(22,163,74,0.3)';
+    ctx.fill();
+  });
+
+  // Points (pareto)
+  paretoFlights.forEach(f => {
+    const px = x(f.total_transit_min/60), py = y(f.price);
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke();
+  });
+
+  // Tooltip on hover
+  canvas._flights = filtered;
+  canvas._coords = filtered.map(f => [x(f.total_transit_min/60), y(f.price)]);
+
+  canvas.onmousemove = e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let closest = null, minDist = 20;
+    canvas._coords.forEach((c,i) => {
+      const d = Math.hypot(c[0]-mx, c[1]-my);
+      if (d < minDist) { minDist = d; closest = i; }
+    });
+    const tip = document.getElementById('chartTooltip');
+    if (closest !== null) {
+      const f = canvas._flights[closest];
+      tip.style.display = 'block';
+      tip.style.left = (canvas._coords[closest][0]+20)+'px';
+      tip.style.top = (canvas._coords[closest][1]-10)+'px';
+      tip.innerHTML = `<b>$${f.price.toLocaleString()}</b> · ${fmtTime(f.total_transit_min)}<br>
+        ${f.route}<br>${f.type === 'multi_city' ? 'Multi-City' : 'One-Way'} · Perm ${f.permutation}
+        ${f.pareto ? '<br><b style="color:#f59e0b">★ Pareto Optimal</b>' : ''}
+        <br>${legSummary(f)}`;
+    } else {
+      tip.style.display = 'none';
+    }
+  };
+  canvas.onmouseleave = () => { document.getElementById('chartTooltip').style.display = 'none'; };
+
+  // Pareto table
+  const ptbl = document.getElementById('paretoTable');
+  const pf = filtered.filter(f => f.pareto).sort((a,b) => a.price - b.price);
+  ptbl.innerHTML = flightTableHTML(pf, false);
+}
+
+function flightTableHTML(flights, showScore) {
+  let html = `<tr>
+    <th>#</th><th>Type</th><th>Route</th><th>Price</th><th>Transit</th>
+    <th>Airlines</th>${showScore ? '<th>Score</th>' : ''}<th>Pareto</th><th></th>
+  </tr>`;
+  flights.forEach((f, i) => {
+    const cls = f.pareto ? 'pareto-row' : '';
+    html += `<tr class="${cls}" data-id="${f.id}" onclick="toggleCompare('${f.id}')">
+      <td>${i+1}</td>
+      <td>${typeBadge(f.type)}</td>
+      <td>${f.route}</td>
+      <td><b>$${f.price.toLocaleString()}</b></td>
+      <td>${fmtTime(f.total_transit_min)}</td>
+      <td style="font-size:11px">${legSummary(f)}</td>
+      ${showScore ? `<td>${f._displayScore?.toFixed(3) || '—'}</td>` : ''}
+      <td>${f.pareto ? '★' : ''}</td>
+      <td class="expand-btn" onclick="event.stopPropagation();toggleExpand(this,'${f.id}')">▶</td>
+    </tr>`;
+    html += `<tr class="leg-detail" id="detail-${f.id}" style="display:none">
+      <td colspan="${showScore ? 9 : 8}">${renderLegs(f)}</td>
+    </tr>`;
+  });
+  return html;
+}
+
+function renderLegs(f) {
+  if (!f.legs || !f.legs.length) return '<em>No leg data</em>';
+  return f.legs.map((l,i) => {
+    const price = l.price ? ` · $${l.price}` : '';
+    const stops = l.stops != null ? (l.stops === 0 ? 'nonstop' : `${l.stops} stop${l.stops>1?'s':''}`) : '';
+    const dur = l.duration_min ? fmtTime(l.duration_min) : '';
+    return `<div style="padding:3px 0">
+      <b>Leg ${i+1}:</b> ${l.airline||'?'} · ${l.from||'?'} → ${l.to||'?'} · ${l.depart||''} – ${l.arrive||''} · ${dur} · ${stops}${price}
+    </div>`;
+  }).join('');
+}
+
+function toggleExpand(btn, id) {
+  const row = document.getElementById('detail-' + id);
+  if (row) {
+    const visible = row.style.display !== 'none';
+    row.style.display = visible ? 'none' : 'table-row';
+    btn.textContent = visible ? '▶' : '▼';
+  }
+}
+
+function renderCostHour() {
+  if (!filtered.length) return;
+  const cheapest = filtered.reduce((a,b) => a.price < b.price ? a : b);
+
+  const withCPH = filtered.filter(f => {
+    return cheapest.total_transit_min - f.total_transit_min >= 60;
+  }).map(f => {
+    const timeSaved = cheapest.total_transit_min - f.total_transit_min;
+    const priceExtra = f.price - cheapest.price;
+    const cph = priceExtra / (timeSaved / 60);
+    return { ...f, _cph: cph, _timeSaved: timeSaved, _priceExtra: priceExtra };
+  }).sort((a,b) => a._cph - b._cph);
+
+  const sweetSpots = withCPH.filter(f => f._cph <= 60 && f._timeSaved >= 180);
+  const bestDeal = withCPH[0];
+
+  document.getElementById('costHourSummary').innerHTML = `
+    <h3 style="margin-bottom:8px">The Story</h3>
+    <p style="font-size:13px;margin-bottom:8px">Your <b>cheapest option</b> is <b>$${cheapest.price.toLocaleString()}</b> but takes <b>${fmtTime(cheapest.total_transit_min)}</b> of transit.</p>
+    ${bestDeal ? `<p style="font-size:13px;margin-bottom:8px">The <b>best deal on speed</b>: pay <b>+$${bestDeal._priceExtra}</b> more (total $${bestDeal.price.toLocaleString()}) to save <b>${(bestDeal._timeSaved/60).toFixed(1)} hours</b> — that's only <b>$${bestDeal._cph.toFixed(0)}/hr</b> of travel time saved. ${bestDeal._cph < 60 ? 'Probably worth it.' : ''}</p>` : ''}
+    ${sweetSpots.length ? `<p style="font-size:13px"><b>${sweetSpots.length} sweet-spot flights</b> (highlighted yellow below) save 3+ hours at under $60/hr — these are your strongest candidates.</p>` : ''}
+  `;
+
+  const top50 = withCPH.slice(0, 50);
+
+  let html = `<tr>
+    <th>#</th><th>Type</th><th>Route</th><th>Price</th><th>Transit</th>
+    <th>$/hr Saved</th><th>Hours Saved</th><th>Extra Cost</th><th>Airlines</th>
+  </tr>`;
+  html += `<tr style="background:#f0fdf4;font-weight:600">
+    <td></td><td colspan="2">Cheapest (your baseline)</td>
+    <td>$${cheapest.price.toLocaleString()}</td><td>${fmtTime(cheapest.total_transit_min)}</td>
+    <td colspan="3">This is what you're comparing against</td><td style="font-size:11px">${legSummary(cheapest)}</td>
+  </tr>`;
+
+  top50.forEach((f, i) => {
+    const isSweetSpot = f._cph <= 60 && f._timeSaved >= 180;
+    html += `<tr class="${isSweetSpot ? 'sweet-spot' : ''}" onclick="toggleCompare('${f.id}')">
+      <td>${i+1}</td>
+      <td>${typeBadge(f.type)}</td>
+      <td>${f.route}</td>
+      <td>$${f.price.toLocaleString()}</td>
+      <td>${fmtTime(f.total_transit_min)}</td>
+      <td><b>$${f._cph.toFixed(0)}/hr</b></td>
+      <td>${(f._timeSaved/60).toFixed(1)}h faster</td>
+      <td>+$${f._priceExtra}</td>
+      <td style="font-size:11px">${legSummary(f)}</td>
+    </tr>`;
+  });
+  document.getElementById('costHourTable').innerHTML = html;
+}
+
+function toggleCompare(id) {
+  const f = DATA.flights.find(fl => fl.id === id);
+  if (!f) return;
+  const idx = compareList.findIndex(c => c.id === id);
+  if (idx >= 0) {
+    compareList.splice(idx, 1);
+  } else {
+    if (compareList.length >= 4) compareList.shift();
+    compareList.push(f);
+  }
+  renderCompare();
+}
+
+function renderCompare() {
+  const container = document.getElementById('compareSlots');
+  if (!compareList.length) {
+    container.innerHTML = '<p style="color:#888;font-size:14px">No flights selected. Click any row in the tables to add flights here.</p>';
+    return;
+  }
+  container.innerHTML = compareList.map(f => `
+    <div class="compare-slot">
+      <h4>${typeBadge(f.type)} $${f.price.toLocaleString()} · ${fmtTime(f.total_transit_min)}</h4>
+      <div style="font-size:13px;color:#555;margin-bottom:8px">${f.route} · Perm ${f.permutation}</div>
+      ${f.legs.map((l,i) => `
+        <div class="leg-row">
+          <span><b>Leg ${i+1}</b> ${l.airline||'?'}</span>
+          <span>${l.from||'?'} → ${l.to||'?'}</span>
+          <span>${l.depart||''} – ${l.arrive||''}</span>
+          <span>${l.duration_min ? fmtTime(l.duration_min) : ''}</span>
+          <span>${l.price ? '$'+l.price : ''}</span>
+        </div>
+      `).join('')}
+      <div style="margin-top:8px;font-size:11px;color:#888">
+        ${f.pareto ? '★ Pareto Optimal' : ''} 
+        ${f.quadrant ? '· ' + f.quadrant.replace('_',' ') : ''}
+        · Z-score: ${f.z_score}
+      </div>
+      <button onclick="toggleCompare('${f.id}')" style="margin-top:8px;font-size:11px;cursor:pointer;color:#ef4444;background:none;border:none">Remove</button>
+    </div>
+  `).join('');
+}
+
+const HISTORY_COLORS = ['#2563eb','#16a34a','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16'];
+
+async function renderHistory() {
+  if (!INDEX || INDEX.runs.length === 0) {
+    document.getElementById('historyTable').innerHTML = '<tr><td>No historical runs found.</td></tr>';
+    return;
+  }
+
+  // Load all pareto snapshots
+  for (const run of INDEX.runs) {
+    if (!HISTORY_SNAPSHOTS[run.id]) {
+      try {
+        const resp = await fetch(`data/${run.id}/pareto_snapshot.json`);
+        HISTORY_SNAPSHOTS[run.id] = await resp.json();
+      } catch (e) {
+        HISTORY_SNAPSHOTS[run.id] = [];
+      }
+    }
+  }
+
+  renderHistoryChart();
+  renderHistoryTable();
+}
+
+function renderHistoryChart() {
+  const canvas = document.getElementById('historyChart');
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 40;
+  canvas.height = 500;
+  const W = canvas.width, H = canvas.height;
+  const pad = { top: 20, right: 30, bottom: 50, left: 70 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  // Collect all points across all runs for axis scaling
+  let allPrices = [], allTimes = [];
+  INDEX.runs.forEach(run => {
+    (HISTORY_SNAPSHOTS[run.id] || []).forEach(f => {
+      allPrices.push(f.price);
+      allTimes.push(f.total_transit_min / 60);
+    });
+  });
+
+  if (!allPrices.length) { ctx.clearRect(0,0,W,H); return; }
+
+  const minT = Math.floor(Math.min(...allTimes));
+  const maxT = Math.ceil(Math.max(...allTimes));
+  const minP = Math.floor(Math.min(...allPrices)/100)*100;
+  const maxP = Math.ceil(Math.max(...allPrices)/100)*100;
+  const tRange = maxT - minT || 1, pRange = maxP - minP || 1;
+
+  const x = t => pad.left + ((t - minT) / tRange) * plotW;
+  const y = p => pad.top + plotH - ((p - minP) / pRange) * plotH;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e8ecf0'; ctx.lineWidth = 0.5;
+  const pStep = pRange > 1000 ? 500 : 200;
+  for (let p = minP; p <= maxP; p += pStep) {
+    ctx.beginPath(); ctx.moveTo(pad.left, y(p)); ctx.lineTo(W-pad.right, y(p)); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('$'+p, pad.left-8, y(p)+4);
+  }
+  for (let t = minT; t <= maxT; t += 5) {
+    ctx.beginPath(); ctx.moveTo(x(t), pad.top); ctx.lineTo(x(t), H-pad.bottom); ctx.stroke();
+    ctx.fillStyle = '#888'; ctx.textAlign = 'center';
+    ctx.fillText(t+'h', x(t), H-pad.bottom+16);
+  }
+
+  // Axis labels
+  ctx.fillStyle = '#555'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Total Transit Time (hours)', W/2, H-8);
+  ctx.save(); ctx.translate(14, H/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Total Price ($)', 0, 0); ctx.restore();
+
+  // Draw each run's Pareto front
+  let legendHtml = '';
+  INDEX.runs.forEach((run, ri) => {
+    const color = HISTORY_COLORS[ri % HISTORY_COLORS.length];
+    const flights = (HISTORY_SNAPSHOTS[run.id] || []).sort((a,b) => a.price - b.price);
+    if (!flights.length) return;
+
+    // Line
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+    ctx.beginPath();
+    flights.forEach((f, i) => {
+      const px = x(f.total_transit_min/60), py = y(f.price);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    // Points
+    flights.forEach(f => {
+      const px = x(f.total_transit_min/60), py = y(f.price);
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    legendHtml += `<span><span class="legend-dot" style="background:${color}"></span> ${run.id}</span>`;
+  });
+
+  document.getElementById('historyLegend').innerHTML = legendHtml;
+
+  // Tooltip
+  const allPoints = [];
+  INDEX.runs.forEach((run, ri) => {
+    (HISTORY_SNAPSHOTS[run.id] || []).forEach(f => {
+      allPoints.push({ ...f, _runId: run.id, _x: x(f.total_transit_min/60), _y: y(f.price), _color: HISTORY_COLORS[ri % HISTORY_COLORS.length] });
+    });
+  });
+  canvas.onmousemove = e => {
+    const r = canvas.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let closest = null, minDist = 20;
+    allPoints.forEach((p, i) => {
+      const d = Math.hypot(p._x - mx, p._y - my);
+      if (d < minDist) { minDist = d; closest = i; }
+    });
+    const tip = document.getElementById('historyTooltip');
+    if (closest !== null) {
+      const f = allPoints[closest];
+      tip.style.display = 'block';
+      tip.style.left = (f._x + 20) + 'px';
+      tip.style.top = (f._y - 10) + 'px';
+      tip.innerHTML = `<b style="color:${f._color}">${f._runId}</b><br><b>$${f.price.toLocaleString()}</b> · ${fmtTime(f.total_transit_min)}<br>${f.route}<br>${f.airlines || ''}`;
+    } else {
+      tip.style.display = 'none';
+    }
+  };
+  canvas.onmouseleave = () => { document.getElementById('historyTooltip').style.display = 'none'; };
+}
+
+function renderHistoryTable() {
+  let html = `<tr><th>Run Date</th><th>Pareto Flights</th><th>Cheapest</th><th>Fastest</th><th>Price Range</th></tr>`;
+  INDEX.runs.forEach(run => {
+    const s = run.pareto_summary;
+    html += `<tr>
+      <td><b>${run.id}</b></td>
+      <td>${s.count}</td>
+      <td>$${s.cheapest_price != null ? s.cheapest_price.toLocaleString() : '—'}</td>
+      <td>${s.fastest_time_min != null ? fmtTime(s.fastest_time_min) : '—'}</td>
+      <td>${s.price_range && s.price_range.length ? '$'+s.price_range[0].toLocaleString()+' – $'+s.price_range[1].toLocaleString() : '—'}</td>
+    </tr>`;
+  });
+  document.getElementById('historyTable').innerHTML = html;
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+[
+ {
+  "id": "mu-4-248",
+  "price": 1296,
+  "total_transit_min": 2120,
+  "route": "SFO \u2192 IST \u2192 BER \u2192 ROM \u2192 SFO",
+  "type": "multi_city",
+  "permutation": 4,
+  "airlines": "Turkish Airlines -> Turkish Airlines -> Ryanair -> Aer Lingus"
+ },
+ {
+  "id": "mu-5-370",
+  "price": 1021,
+  "total_transit_min": 2300,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "multi_city",
+  "permutation": 5,
+  "airlines": "Turkish Airlines -> Ryanair -> Turkish Airlines -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4043",
+  "price": 1278,
+  "total_transit_min": 2155,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "SWISS -> Ryanair -> Ajet -> LOT"
+ },
+ {
+  "id": "on-5-4044",
+  "price": 1334,
+  "total_transit_min": 1950,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "SWISS -> Ryanair -> Ajet -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4115",
+  "price": 1282,
+  "total_transit_min": 2145,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Air Canada -> Ryanair -> Ajet -> LOT"
+ },
+ {
+  "id": "on-5-4116",
+  "price": 1338,
+  "total_transit_min": 1940,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Air Canada -> Ryanair -> Ajet -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4164",
+  "price": 1318,
+  "total_transit_min": 2065,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Lufthansa -> Ryanair -> Ajet -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4187",
+  "price": 1298,
+  "total_transit_min": 2095,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Lufthansa -> Ryanair -> Ajet -> LOT"
+ },
+ {
+  "id": "on-5-4188",
+  "price": 1354,
+  "total_transit_min": 1890,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Lufthansa -> Ryanair -> Ajet -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4196",
+  "price": 1409,
+  "total_transit_min": 1880,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Lufthansa -> Ryanair -> Pegasus Airlines -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4260",
+  "price": 1471,
+  "total_transit_min": 1825,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Scandinavian Airlines -> Ryanair -> Ajet -> Turkish Airlines"
+ },
+ {
+  "id": "on-5-4268",
+  "price": 1526,
+  "total_transit_min": 1815,
+  "route": "SFO \u2192 BER \u2192 ROM \u2192 IST \u2192 SFO",
+  "type": "one_way",
+  "permutation": 5,
+  "airlines": "Scandinavian Airlines -> Ryanair -> Pegasus Airlines -> Turkish Airlines"
+ },
+ {
+  "id": "on-6-4338",
+  "price": 1223,
+  "total_transit_min": 2250,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "SWISS -> Ajet -> Ajet -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4448",
+  "price": 1227,
+  "total_transit_min": 2240,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Air Canada -> Ajet -> Ajet -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4475",
+  "price": 1235,
+  "total_transit_min": 2235,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Air Canada -> Pegasus Airlines -> Ajet -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4551",
+  "price": 1201,
+  "total_transit_min": 2290,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Lufthansa -> Ajet -> Pegasus Airlines, Ryanair -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4557",
+  "price": 1243,
+  "total_transit_min": 2190,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Lufthansa -> Ajet -> Ajet -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4578",
+  "price": 1209,
+  "total_transit_min": 2285,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Lufthansa -> Pegasus Airlines -> Pegasus Airlines, Ryanair -> Aer Lingus"
+ },
+ {
+  "id": "on-6-4584",
+  "price": 1251,
+  "total_transit_min": 2185,
+  "route": "SFO \u2192 BER \u2192 IST \u2192 ROM \u2192 SFO",
+  "type": "one_way",
+  "permutation": 6,
+  "airlines": "Lufthansa -> Pegasus Airlines -> Ajet -> Aer Lingus"
+ }
+]

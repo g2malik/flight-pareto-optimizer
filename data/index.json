@@ -1,0 +1,17 @@
+{
+  "runs": [
+    {
+      "id": "2026-05-10",
+      "date": "2026-05-10T17:30:45.287526",
+      "pareto_summary": {
+        "count": 19,
+        "cheapest_price": 1021,
+        "fastest_time_min": 1815,
+        "price_range": [
+          1021,
+          1526
+        ]
+      }
+    }
+  ]
+}

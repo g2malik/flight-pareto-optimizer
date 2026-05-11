@@ -1,0 +1,115 @@
+{
+  "_description": "Flight search links for a 3-city Europe trip from SFO visiting Rome, Istanbul, and Berlin. Contains two search strategies: (1) multi-city bookings where all 4 legs are purchased as one itinerary, and (2) one-way tickets where each leg is purchased independently and combined to find potentially cheaper totals.",
+  "_methodology": {
+    "multi_city": "6 permutations of 3 cities (3! = 6). Each permutation has 2 sort options (cheapest and best) = 12 links total. Kayak prices all 4 legs as a single itinerary.",
+    "one_way": "18 unique one-way searches x 2 sorts (cheapest + best) = 36 URLs. Broken into 4 groups by date: 3 outbound from SFO (Sep 1), 6 inter-city legs (Sep 5), 6 inter-city legs (Sep 9), 3 return to SFO (Sep 13). Many legs are reused across permutations, so 18 unique searches cover all 6 permutations. To compare: for each permutation, sum the 4 cheapest one-way fares and compare against the multi-city price.",
+    "url_structure": {
+      "multi_city": "https://www.kayak.com/flights/SFO-{city1}/{date1}/{city1}-{city2}/{date2}/{city2}-{city3}/{date3}/{city3}-SFO/{date4}?ucs=1fghl1w&sort={sort}",
+      "one_way": "https://www.kayak.com/flights/{from}-{to}/{date}?sort=price_a"
+    }
+  },
+  "trip": {
+    "origin": "SFO",
+    "cities": ["ROM", "IST", "BER"],
+    "dates": {
+      "leg1": "2026-09-01",
+      "leg2": "2026-09-05",
+      "leg3": "2026-09-09",
+      "leg4": "2026-09-13"
+    },
+    "pattern": "4 days per city"
+  },
+  "multi_city": {
+    "_description": "All 4 legs booked as a single multi-city itinerary. 6 permutations x 2 sorts = 12 links.",
+    "permutations": [
+      {
+        "id": 1,
+        "route": "SFO → ROM → IST → BER → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-ROM/2026-09-01/ROM-IST/2026-09-05/IST-BER/2026-09-09/BER-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-ROM/2026-09-01/ROM-IST/2026-09-05/IST-BER/2026-09-09/BER-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      },
+      {
+        "id": 2,
+        "route": "SFO → ROM → BER → IST → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-ROM/2026-09-01/ROM-BER/2026-09-05/BER-IST/2026-09-09/IST-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-ROM/2026-09-01/ROM-BER/2026-09-05/BER-IST/2026-09-09/IST-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      },
+      {
+        "id": 3,
+        "route": "SFO → IST → ROM → BER → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-IST/2026-09-01/IST-ROM/2026-09-05/ROM-BER/2026-09-09/BER-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-IST/2026-09-01/IST-ROM/2026-09-05/ROM-BER/2026-09-09/BER-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      },
+      {
+        "id": 4,
+        "route": "SFO → IST → BER → ROM → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-IST/2026-09-01/IST-BER/2026-09-05/BER-ROM/2026-09-09/ROM-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-IST/2026-09-01/IST-BER/2026-09-05/BER-ROM/2026-09-09/ROM-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      },
+      {
+        "id": 5,
+        "route": "SFO → BER → ROM → IST → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-BER/2026-09-01/BER-ROM/2026-09-05/ROM-IST/2026-09-09/IST-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-BER/2026-09-01/BER-ROM/2026-09-05/ROM-IST/2026-09-09/IST-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      },
+      {
+        "id": 6,
+        "route": "SFO → BER → IST → ROM → SFO",
+        "cheapest": "https://www.kayak.com/flights/SFO-BER/2026-09-01/BER-IST/2026-09-05/IST-ROM/2026-09-09/ROM-SFO/2026-09-13?ucs=1fghl1w&sort=price_a",
+        "best": "https://www.kayak.com/flights/SFO-BER/2026-09-01/BER-IST/2026-09-05/IST-ROM/2026-09-09/ROM-SFO/2026-09-13?ucs=1fghl1w&sort=bestflight_a"
+      }
+    ]
+  },
+  "one_way": {
+    "_description": "18 unique one-way searches. Each leg is priced independently. To build a full itinerary for a given permutation, pick 1 flight from each of its 4 legs and sum the prices. This may be cheaper than the multi-city price if individual legs have deals.",
+    "_how_to_combine": {
+      "example": "For permutation SFO→ROM→BER→IST→SFO: sum cheapest from leg1_sfo_rom + leg2_rom_ber + leg3_ber_ist + leg4_ist_sfo",
+      "permutation_to_legs": {
+        "SFO→ROM→IST→BER→SFO": ["leg1_sfo_rom", "leg2_rom_ist", "leg3_ist_ber", "leg4_ber_sfo"],
+        "SFO→ROM→BER→IST→SFO": ["leg1_sfo_rom", "leg2_rom_ber", "leg3_ber_ist", "leg4_ist_sfo"],
+        "SFO→IST→ROM→BER→SFO": ["leg1_sfo_ist", "leg2_ist_rom", "leg3_rom_ber", "leg4_ber_sfo"],
+        "SFO→IST→BER→ROM→SFO": ["leg1_sfo_ist", "leg2_ist_ber", "leg3_ber_rom", "leg4_rom_sfo"],
+        "SFO→BER→ROM→IST→SFO": ["leg1_sfo_ber", "leg2_ber_rom", "leg3_rom_ist", "leg4_ist_sfo"],
+        "SFO→BER→IST→ROM→SFO": ["leg1_sfo_ber", "leg2_ber_ist", "leg3_ist_rom", "leg4_rom_sfo"]
+      }
+    },
+    "leg1_outbound_sep01": {
+      "_description": "SFO to first city, Sep 1. 3 searches x 2 sorts = 6 URLs.",
+      "flights": [
+        { "id": "leg1_sfo_rom", "route": "SFO → ROM", "date": "2026-09-01", "cheapest": "https://www.kayak.com/flights/SFO-ROM/2026-09-01?sort=price_a", "best": "https://www.kayak.com/flights/SFO-ROM/2026-09-01?sort=bestflight_a" },
+        { "id": "leg1_sfo_ist", "route": "SFO → IST", "date": "2026-09-01", "cheapest": "https://www.kayak.com/flights/SFO-IST/2026-09-01?sort=price_a", "best": "https://www.kayak.com/flights/SFO-IST/2026-09-01?sort=bestflight_a" },
+        { "id": "leg1_sfo_ber", "route": "SFO → BER", "date": "2026-09-01", "cheapest": "https://www.kayak.com/flights/SFO-BER/2026-09-01?sort=price_a", "best": "https://www.kayak.com/flights/SFO-BER/2026-09-01?sort=bestflight_a" }
+      ]
+    },
+    "leg2_intercity_sep05": {
+      "_description": "First city to second city, Sep 5. 6 searches x 2 sorts = 12 URLs.",
+      "flights": [
+        { "id": "leg2_rom_ist", "route": "ROM → IST", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/ROM-IST/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/ROM-IST/2026-09-05?sort=bestflight_a" },
+        { "id": "leg2_rom_ber", "route": "ROM → BER", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/ROM-BER/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/ROM-BER/2026-09-05?sort=bestflight_a" },
+        { "id": "leg2_ist_rom", "route": "IST → ROM", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/IST-ROM/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/IST-ROM/2026-09-05?sort=bestflight_a" },
+        { "id": "leg2_ist_ber", "route": "IST → BER", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/IST-BER/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/IST-BER/2026-09-05?sort=bestflight_a" },
+        { "id": "leg2_ber_rom", "route": "BER → ROM", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/BER-ROM/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/BER-ROM/2026-09-05?sort=bestflight_a" },
+        { "id": "leg2_ber_ist", "route": "BER → IST", "date": "2026-09-05", "cheapest": "https://www.kayak.com/flights/BER-IST/2026-09-05?sort=price_a", "best": "https://www.kayak.com/flights/BER-IST/2026-09-05?sort=bestflight_a" }
+      ]
+    },
+    "leg3_intercity_sep09": {
+      "_description": "Second city to third city, Sep 9. 6 searches x 2 sorts = 12 URLs.",
+      "flights": [
+        { "id": "leg3_rom_ist", "route": "ROM → IST", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/ROM-IST/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/ROM-IST/2026-09-09?sort=bestflight_a" },
+        { "id": "leg3_rom_ber", "route": "ROM → BER", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/ROM-BER/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/ROM-BER/2026-09-09?sort=bestflight_a" },
+        { "id": "leg3_ist_rom", "route": "IST → ROM", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/IST-ROM/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/IST-ROM/2026-09-09?sort=bestflight_a" },
+        { "id": "leg3_ist_ber", "route": "IST → BER", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/IST-BER/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/IST-BER/2026-09-09?sort=bestflight_a" },
+        { "id": "leg3_ber_rom", "route": "BER → ROM", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/BER-ROM/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/BER-ROM/2026-09-09?sort=bestflight_a" },
+        { "id": "leg3_ber_ist", "route": "BER → IST", "date": "2026-09-09", "cheapest": "https://www.kayak.com/flights/BER-IST/2026-09-09?sort=price_a", "best": "https://www.kayak.com/flights/BER-IST/2026-09-09?sort=bestflight_a" }
+      ]
+    },
+    "leg4_return_sep13": {
+      "_description": "Third city back to SFO, Sep 13. 3 searches x 2 sorts = 6 URLs.",
+      "flights": [
+        { "id": "leg4_rom_sfo", "route": "ROM → SFO", "date": "2026-09-13", "cheapest": "https://www.kayak.com/flights/ROM-SFO/2026-09-13?sort=price_a", "best": "https://www.kayak.com/flights/ROM-SFO/2026-09-13?sort=bestflight_a" },
+        { "id": "leg4_ist_sfo", "route": "IST → SFO", "date": "2026-09-13", "cheapest": "https://www.kayak.com/flights/IST-SFO/2026-09-13?sort=price_a", "best": "https://www.kayak.com/flights/IST-SFO/2026-09-13?sort=bestflight_a" },
+        { "id": "leg4_ber_sfo", "route": "BER → SFO", "date": "2026-09-13", "cheapest": "https://www.kayak.com/flights/BER-SFO/2026-09-13?sort=price_a", "best": "https://www.kayak.com/flights/BER-SFO/2026-09-13?sort=bestflight_a" }
+      ]
+    }
+  }
+}

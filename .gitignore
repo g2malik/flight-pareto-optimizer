@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.gstack/
+debug_timeout.png
+old_data/
+result_*.txt
+
+# Large scraped data files (keep structure, not raw data)
+# Uncomment below if you don't want to track scraped data:
+# data/*/multicity-*.json
+# data/*/oneway-legs.json
